@@ -8,18 +8,6 @@ function TaskList() {
   const updateStatus = useUpdateTaskStatus()
   const deleteTask = useDeleteTask()
 
-  if (isLoading) {
-    return <p>Loading tasks...</p>
-  }
-
-  if (isError) {
-    return <p>Error: {error.message}</p>
-  }
-
-  if (!tasks || tasks.length === 0) {
-    return <p>No tasks available. Create your first task!</p>
-  }
-
   function handleStatusChange(id: number, status: TaskStatus) {
     updateStatus.mutate({ id, status })
   }
@@ -30,40 +18,82 @@ function TaskList() {
     }
   }
 
+  if (isLoading) {
+    return (
+      <div className="task-message">
+        Loading tasks...
+      </div>
+    )
+  }
+
+  if (isError) {
+    return (
+      <div className="task-message task-error">
+        Error loading tasks: {error.message}
+      </div>
+    )
+  }
+
+  if (!tasks || tasks.length === 0) {
+    return (
+      <div className="task-message empty-state">
+        <p className="empty-title">No tasks available</p>
+        <p>Create your first task to get started.</p>
+      </div>
+    )
+  }
+
   return (
-    <div>
-      <h2>My Tasks</h2>
-
+    <div className="task-list">
       {tasks.map((task) => (
-        <div key={task.id}>
-          <h3>{task.title}</h3>
+        <article className="task-card" key={task.id}>
+          <div className="task-card-content">
+            <div className="task-details">
+              <h3>{task.title}</h3>
 
-          <p>{task.description}</p>
+              {task.description && (
+                <p className="task-description">
+                  {task.description}
+                </p>
+              )}
 
-          <p>Due Date: {task.due_date}</p>
+              <p className="task-due-date">
+                Due date: {task.due_date}
+              </p>
+            </div>
 
-          <label>Status: </label>
+            <div className="task-actions">
+              <div className="status-control">
+                <label htmlFor={`status-${task.id}`}>Status</label>
 
-          <select
-            value={task.status}
-            onChange={(event) =>
-              handleStatusChange(
-                task.id,
-                event.target.value as TaskStatus
-              )
-            }
-          >
-            <option value="TODO">To Do</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="DONE">Done</option>
-          </select>
+                <select
+                  id={`status-${task.id}`}
+                  className={`status-select status-${task.status.toLowerCase()}`}
+                  value={task.status}
+                  disabled={updateStatus.isPending}
+                  onChange={(event) =>
+                    handleStatusChange(
+                      task.id,
+                      event.target.value as TaskStatus
+                    )
+                  }
+                >
+                  <option value="TODO">To Do</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="DONE">Done</option>
+                </select>
+              </div>
 
-          <button onClick={() => handleDelete(task.id)}>
-            Delete
-          </button>
-
-          <hr />
-        </div>
+              <button
+                className="delete-button"
+                onClick={() => handleDelete(task.id)}
+                disabled={deleteTask.isPending}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </article>
       ))}
     </div>
   )

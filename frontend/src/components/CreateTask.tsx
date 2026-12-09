@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useCreateTask } from '../hooks/useTasks'
 
 function CreateTask() {
@@ -9,7 +9,7 @@ function CreateTask() {
   const [description, setDescription] = useState('')
   const [dueDate, setDueDate] = useState('')
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     createTask.mutate(
@@ -29,48 +29,70 @@ function CreateTask() {
   }
 
   return (
-    <div>
-      <h2>Create New Task</h2>
+    <div className="create-task">
+      <div className="form-heading">
+        <div className="form-icon">+</div>
+        <div>
+          <h2>Create New Task</h2>
+          <p>Add a new task to your workspace.</p>
+        </div>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Task title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          required
-        />
+      <form onSubmit={handleSubmit} className="task-form">
+        <div className="form-group">
+          <label htmlFor="task-title">Task Title</label>
+          <input
+            id="task-title"
+            type="text"
+            placeholder="e.g. Complete project documentation"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            required
+          />
+        </div>
 
-        <br /><br />
+        <div className="form-group">
+          <label htmlFor="task-description">Description <span>(Optional)</span></label>
+          <textarea
+            id="task-description"
+            placeholder="Add some details about your task..."
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            rows={3}
+          />
+        </div>
 
-        <textarea
-          placeholder="Task description"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-        />
+        <div className="form-group date-group">
+          <label htmlFor="task-due-date">Due Date</label>
+          <input
+            id="task-due-date"
+            type="date"
+            value={dueDate}
+            onChange={(event) => setDueDate(event.target.value)}
+            required
+          />
+        </div>
 
-        <br /><br />
-
-        <label>Due Date:</label>
-        <input
-          type="date"
-          value={dueDate}
-          onChange={(event) => setDueDate(event.target.value)}
-          required
-        />
-
-        <br /><br />
-
-        <button type="submit" disabled={createTask.isPending}>
-          {createTask.isPending ? 'Creating...' : 'Create Task'}
+        <button
+          type="submit"
+          className="create-button"
+          disabled={createTask.isPending}
+        >
+          {createTask.isPending ? 'Creating...' : '+ Create Task'}
         </button>
       </form>
 
       {createTask.isError && (
-        <p>Error: {createTask.error.message}</p>
+        <p className="form-error">
+          Error: {createTask.error.message}
+        </p>
       )}
 
-      {createTask.isSuccess && <p>Task created successfully!</p>}
+      {createTask.isSuccess && (
+        <p className="form-success">
+          Task created successfully!
+        </p>
+      )}
     </div>
   )
 }
